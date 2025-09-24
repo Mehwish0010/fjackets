@@ -11,6 +11,16 @@ export default function CheckoutPage() {
   const [orderId, setOrderId] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string>('');
 
+  // Shipping Information State
+  const [shippingAddress, setShippingAddress] = useState<string>('');
+  const [shippingCity, setShippingCity] = useState<string>('');
+  const [shippingState, setShippingState] = useState<string>('');
+  const [shippingZip, setShippingZip] = useState<string>('');
+  const [shippingCountry, setShippingCountry] = useState<string>('');
+  const [firstName, setFirstName] = useState<string>('');
+  const [lastName, setLastName] = useState<string>('');
+  const [phoneNumber, setPhoneNumber] = useState<string>('');
+
   if (items.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
@@ -98,6 +108,107 @@ export default function CheckoutPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Shipping Information */}
+          <div className="bg-white rounded-lg p-6 border border-gray-200">
+            <h2 className="text-xl font-bold text-[#001B52] mb-4">Shipping Information</h2>
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                  <input
+                    type="text"
+                    id="firstName"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-[#001B52] focus:border-transparent"
+                    required
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                  <input
+                    type="text"
+                    id="lastName"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-[#001B52] focus:border-transparent"
+                    required
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                <input
+                  type="tel"
+                  id="phoneNumber"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-[#001B52] focus:border-transparent"
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                <input
+                  type="text"
+                  id="address"
+                  value={shippingAddress}
+                  onChange={(e) => setShippingAddress(e.target.value)}
+                  className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-[#001B52] focus:border-transparent"
+                  required
+                />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="city" className="block text-sm font-medium text-gray-700 mb-1">City</label>
+                  <input
+                    type="text"
+                    id="city"
+                    value={shippingCity}
+                    onChange={(e) => setShippingCity(e.target.value)}
+                    className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-[#001B52] focus:border-transparent"
+                    required
+                  />
+                </div>
+                <div>
+                  <label htmlFor="state" className="block text-sm font-medium text-gray-700 mb-1">State/Province</label>
+                  <input
+                    type="text"
+                    id="state"
+                    value={shippingState}
+                    onChange={(e) => setShippingState(e.target.value)}
+                    className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-[#001B52] focus:border-transparent"
+                    required
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="zip" className="block text-sm font-medium text-gray-700 mb-1">Postal Code</label>
+                  <input
+                    type="text"
+                    id="zip"
+                    value={shippingZip}
+                    onChange={(e) => setShippingZip(e.target.value)}
+                    className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-[#001B52] focus:border-transparent"
+                    required
+                  />
+                </div>
+                <div>
+                  <label htmlFor="country" className="block text-sm font-medium text-gray-700 mb-1">Country</label>
+                  <input
+                    type="text"
+                    id="country"
+                    value={shippingCountry}
+                    onChange={(e) => setShippingCountry(e.target.value)}
+                    className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-[#001B52] focus:border-transparent"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Order Summary */}
           <div className="space-y-6">
             <div className="bg-white rounded-lg p-6 border border-gray-200">
@@ -150,6 +261,14 @@ export default function CheckoutPage() {
             <CheckoutForm
               onSuccess={handlePaymentSuccess}
               onError={handlePaymentError}
+              shippingAddress={shippingAddress}
+              shippingCity={shippingCity}
+              shippingState={shippingState}
+              shippingZip={shippingZip}
+              shippingCountry={shippingCountry}
+              firstName={firstName}
+              lastName={lastName}
+              phoneNumber={phoneNumber}
             />
           </div>
         </div>

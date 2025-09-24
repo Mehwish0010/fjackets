@@ -9,7 +9,6 @@ import Benefits from "@/components/Benefits";
 import Footer from "@/components/Footer";
 import FeaturedIn from "@/components/Feature";
 import ScrollingLogos from "@/components/Scrollbar";
-import ProductCard from "@/components/ProductCard";
 import ProductsPages from "@/components/Products";
 
 export default function Home() {
@@ -27,7 +26,6 @@ export default function Home() {
   <MotorcycleBanner/>
   <FeaturedIn/>
   <ScrollingLogos/>
-  <ProductCard/>
   <Footer/>
   </>
   );

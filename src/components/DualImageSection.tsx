@@ -16,7 +16,7 @@ const DualImageSection = () => {
 
           {/* OVERLAY LINK BOX */}
           <div className="absolute bottom-6 left-6 bg-gray-400 px-10 py-4  ml-50 ">
-            <Link href="/shop" className="text-white font-semibold hover:underline">
+            <Link href="/shop" className="text-white font-semibold">
               ➤ SHOP MEN
             </Link>
           </div>

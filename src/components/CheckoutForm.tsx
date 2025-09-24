@@ -30,9 +30,28 @@ const CARD_ELEMENT_OPTIONS = {
 interface CheckoutFormProps {
   onSuccess: (orderId: string) => void;
   onError: (error: string) => void;
+  shippingAddress: string;
+  shippingCity: string;
+  shippingState: string;
+  shippingZip: string;
+  shippingCountry: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
 }
 
-function CheckoutFormContent({ onSuccess, onError }: CheckoutFormProps) {
+function CheckoutFormContent({
+  onSuccess,
+  onError,
+  shippingAddress,
+  shippingCity,
+  shippingState,
+  shippingZip,
+  shippingCountry,
+  firstName,
+  lastName,
+  phoneNumber,
+}: CheckoutFormProps) {
   const stripe = useStripe();
   const elements = useElements();
   const { items, subtotal, clear } = useCart();
@@ -66,6 +85,14 @@ function CheckoutFormContent({ onSuccess, onError }: CheckoutFormProps) {
               quantity: item.quantity,
               size: item.size,
             }))),
+            shippingAddress,
+            shippingCity,
+            shippingState,
+            shippingZip,
+            shippingCountry,
+            firstName,
+            lastName,
+            phoneNumber,
           },
         }),
       });
