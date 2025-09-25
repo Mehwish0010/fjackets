@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
+import { client } from '@/sanity/lib/client'; // Import Sanity client
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2023-10-16',
@@ -26,7 +27,16 @@ export async function POST(request: NextRequest) {
       // 1. Save order to database
       // 2. Send confirmation email
       // 3. Update inventory
-      // 4. Clear cart
+      const items = JSON.parse(paymentIntent.metadata?.items || '[]');
+
+      for (const item of items) {
+        await client
+          .patch(item.id) // Assuming item.id is the Sanity product _id
+          .dec({ stock: item.quantity })
+          .commit();
+      }
+
+      // 4. Clear cart (this would be a client-side action)
 
       return NextResponse.json({
         success: true,

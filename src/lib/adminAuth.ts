@@ -25,6 +25,28 @@ export function verifySession(token: string) {
   }
 }
 
+// Auth middleware for API routes
+import { headers } from 'next/headers';
+import { NextResponse } from 'next/server';
+
+export async function auth() {
+  const cookieStore = await headers();
+  const tokenCookie = cookieStore.get(COOKIE_NAME);
+
+  if (!tokenCookie) {
+    return null;
+  }
+
+  const token = tokenCookie;
+  const session = verifySession(token);
+
+  if (!session) {
+    return null;
+  }
+
+  return session;
+}
+
 // ✅ Clear token (for logout)
 export function clearToken() {
   return {

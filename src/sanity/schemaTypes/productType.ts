@@ -117,5 +117,12 @@ export const productType = defineType({
       type: 'boolean',
       initialValue: false,
     }),
+    defineField({
+      name: 'stock',
+      title: 'Stock Quantity',
+      type: 'number',
+      validation: (Rule) => Rule.required().min(0).integer(),
+      initialValue: 0,
+    }),
   ],
 });

@@ -1,18 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { Package, ShoppingCart, Users, Settings, LogOut, LayoutDashboard, DollarSign, BarChart2, Tag } from "lucide-react";
+import { Package, ShoppingCart, Users, Settings, LogOut, LayoutDashboard, DollarSign, BarChart2, Tag, Truck } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
-import { clearToken } from "@/lib/adminAuth";
+// import { clearToken } from "@/lib/adminAuth"; // Remove direct import
 import Image from "next/image";
 
 export default function AdminSidebar() {
   const router = useRouter();
   const pathname = usePathname();
 
-  const handleLogout = () => {
-    clearToken();
-    router.replace("/login");
+  const handleLogout = async () => {
+    try {
+      const res = await fetch("/api/admin/logout", { method: "POST" });
+      if (res.ok) {
+        router.replace("/login");
+      } else {
+        console.error("Logout failed");
+      }
+    } catch (error) {
+      console.error("Error during logout:", error);
+    }
   };
 
   const navItems = [
@@ -29,7 +37,7 @@ export default function AdminSidebar() {
   return (
     <aside className="w-64 bg-[#001B52] text-white flex flex-col p-4 shadow-lg">
       <div className="flex items-center justify-center mb-8 h-16">
-        <Image src="/fjackets-d-logo.webp" alt="Admin Logo" width={120} height={60} />
+        <Image src="/leftover_link.jpg" alt="Admin Logo" width={120} height={20} />
       </div>
       <nav className="flex-1 space-y-2">
         {navItems.map((item) => {
@@ -48,7 +56,7 @@ export default function AdminSidebar() {
           );
         })}
       </nav>
-      <div classNameName="mt-auto pt-4 border-t border-gray-700">
+      <div className="mt-auto pt-4 border-t border-gray-700">
         <button
           onClick={handleLogout}
           className="flex items-center space-x-3 p-3 w-full rounded-lg text-red-300 hover:bg-red-700 transition-colors"

@@ -1,6 +1,7 @@
 // app/api/admin/metrics/route.ts
 import { NextResponse } from "next/server";
 import { verifySession, COOKIE_NAME } from "@/lib/adminAuth";
+import { client } from "@/sanity/lib/client"; // Import Sanity client
 
 export async function GET(req: Request) {
   const cookieHeader = req.headers.get("cookie") || "";
@@ -19,10 +20,21 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Invalid session" }, { status: 401 });
   }
 
-  // ✅ Example KPIs
+  // Fetch actual KPI data from Sanity
+  const totalProducts = await client.fetch(`count(*[_type == "product"])`);
+  const lowStockThreshold = 5;
+  const lowStockProducts = await client.fetch(`count(*[_type == "product" && stock <= $threshold])`, { threshold: lowStockThreshold });
+
+  // Placeholder data for other KPIs until implemented
+  const totalOrders = 0;
+  const totalCustomers = 0;
+  const totalSales = 0;
+
   return NextResponse.json({
-    totalUsers: 1200,
-    activeCompanies: 45,
-    revenue: 85000,
+    totalProducts,
+    totalOrders,
+    totalCustomers,
+    lowStock: lowStockProducts,
+    totalSales,
   });
 }

@@ -5,6 +5,7 @@ import {
   validateAdminCredentials,
   COOKIE_NAME,
 } from "@/lib/adminAuth";
+import { cookies } from 'next/headers';
 
 export async function POST(req: Request) {
   const { username, password } = await req.json();
@@ -14,15 +15,15 @@ export async function POST(req: Request) {
   }
 
   // Create signed session
-  const session = createSession(username);
+  const sessionToken = createSession(username);
 
-  const res = NextResponse.json({ success: true });
-  res.cookies.set(COOKIE_NAME, session, {
+  const response = NextResponse.json({ success: true });
+  (await cookies()).set(COOKIE_NAME, sessionToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: 60 * 60 * 8, // 8 hours
   });
 
-  return res;
+  return response;
 }

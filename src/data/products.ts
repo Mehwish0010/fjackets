@@ -19,6 +19,7 @@ export interface Product {
   subCategory?: string[];
   sizes?: string[]; // Add sizes property
   description?: string; // Add description property
+  stock?: number; // Add stock property for inventory management
 }
 
 // --------- Data ---------

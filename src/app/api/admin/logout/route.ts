@@ -1,11 +1,23 @@
-import { NextResponse } from "next/server";
-import { clearToken } from "@/lib/adminAuth";
+import { NextResponse } from 'next/server';
+import { clearToken } from '@/lib/adminAuth';
+import { cookies } from 'next/headers';
 
 export async function POST() {
-  const res = NextResponse.json({ success: true, message: "Logged out" });
+  try {
+    const response = new NextResponse(JSON.stringify({ success: true, message: 'Logged out successfully' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
 
-  const cleared = clearToken();
-  res.cookies.set(cleared.name, cleared.value, cleared.options);
+    const clearCookieOptions = clearToken();
+    cookies().set(clearCookieOptions.name, clearCookieOptions.value, clearCookieOptions.options);
 
-  return res;
+    return response;
+  } catch (error) {
+    console.error('Error during logout:', error);
+    return NextResponse.json(
+      { success: false, error: 'Failed to logout' },
+      { status: 500 }
+    );
+  }
 }

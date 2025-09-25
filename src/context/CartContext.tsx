@@ -2,7 +2,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
 export type CartItem = {
-  productId: number
+  productId: string // MUST be string to match Sanity _id
   title: string
   price: number
   img: string
@@ -13,8 +13,8 @@ export type CartItem = {
 type CartContextValue = {
   items: CartItem[]
   addItem: (item: Omit<CartItem, 'quantity'>, quantity?: number) => void
-  removeItem: (productId: number, size?: string) => void
-  updateQuantity: (productId: number, quantity: number, size?: string) => void
+  removeItem: (productId: string, size?: string) => void // Must be string
+  updateQuantity: (productId: string, quantity: number, size?: string) => void // Must be string
   clear: () => void
   totalItems: number
   subtotal: number
@@ -47,6 +47,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, [items])
 
+  // When adding, ensure productId is string
   const addItem = useCallback((item: Omit<CartItem, 'quantity'>, quantity: number = 1) => {
     console.log('addItem called with:', { item, quantity });
     setItems(prev => {
@@ -65,11 +66,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     })
   }, [])
 
-  const removeItem = useCallback((productId: number, size?: string) => {
+  // When removing, ensure productId is string
+  const removeItem = useCallback((productId: string, size?: string) => {
     setItems(prev => prev.filter(i => !(i.productId === productId && i.size === size)))
   }, [])
 
-  const updateQuantity = useCallback((productId: number, quantity: number, size?: string) => {
+  // When updating, ensure productId is string
+  const updateQuantity = useCallback((productId: string, quantity: number, size?: string) => {
     setItems(prev => prev.map(i => (i.productId === productId && i.size === size ? { ...i, quantity: Math.max(1, quantity) } : i)))
   }, [])
 
