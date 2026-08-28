@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Edit, Trash2, PlusCircle, AlertTriangle } from "lucide-react";
+import { Edit, Trash2, PlusCircle } from "lucide-react";
 
 interface DiscountCode {
   _id: string;

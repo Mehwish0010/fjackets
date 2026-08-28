@@ -27,7 +27,6 @@ export function verifySession(token: string) {
 
 // Auth middleware for API routes
 import { headers } from 'next/headers';
-import { NextResponse } from 'next/server';
 
 export async function auth() {
   const cookieStore = await headers();

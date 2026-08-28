@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { client } from '@/sanity/lib/client';
 import { groq } from 'next-sanity';
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   try {
     const categoriesQuery = groq`
       *[_type == "category"] | order(title asc) {

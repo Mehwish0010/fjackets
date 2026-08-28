@@ -4,7 +4,7 @@ import { useCart } from "@/context/CartContext"
 import { Minus, Plus } from "lucide-react"
 
 export default function CartPage() {
-  const { items, updateQuantity, removeItem, subtotal, totalItems, clear } = useCart()
+  const { items, updateQuantity, removeItem, subtotal, clear } = useCart()
 
   if (items.length === 0) {
     return (

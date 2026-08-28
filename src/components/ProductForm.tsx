@@ -1,6 +1,6 @@
 "use client";
 
-import { X, Plus, Minus } from 'lucide-react';
+import { X } from 'lucide-react';
 import { writeClient } from '@/sanity/lib/client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -31,7 +31,7 @@ export default function ProductForm({ initialData }: ProductFormProps) {
       stock: 0,
     }
   );
-  const [categories, setCategories] = useState<{ _id: string; title: string }[]>([]);
+  const [categories] = useState<{ _id: string; title: string }[]>([]);
   const [newSize, setNewSize] = useState<string>('');
   const [newColor, setNewColor] = useState<string>('');
   const [loading, setLoading] = useState(false);

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Package, ShoppingCart, Users, Settings, LogOut, LayoutDashboard, DollarSign, BarChart2, Tag, Truck } from "lucide-react";
+import { Package, ShoppingCart, Users, Settings, LogOut, LayoutDashboard, DollarSign, BarChart2, Tag } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
 // import { clearToken } from "@/lib/adminAuth"; // Remove direct import
 import Image from "next/image";

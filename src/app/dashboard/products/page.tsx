@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Edit, Trash2, PlusCircle, AlertTriangle } from "lucide-react";
+import { Edit, Trash2, PlusCircle } from "lucide-react";
 
 interface SanityProduct {
   _id: string;

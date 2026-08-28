@@ -1,10 +1,7 @@
 "use client"
 
-import type React from "react"
-
-import { useState } from "react"
 import Image from "next/image"
-import { ArrowRight, Star, Zap, Truck } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 
 const HeroSection = () => {
   return (
@@ -60,34 +57,5 @@ const HeroSection = () => {
 }
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [showPassword, setShowPassword] = useState(false)
-  const [currentSlide, setCurrentSlide] = useState(0)
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    console.log("Login attempt:", { email, password })
-  }
-
-  const slides = [
-    {
-      title: "New car type in London",
-      description:
-        "We have a great news for our dear customers! Now you can use our branded black cars around the London city.",
-      buttonText: "Get details",
-    },
-    {
-      title: "Premium Service Available",
-      description: "Experience luxury travel with our premium fleet of vehicles available 24/7 across the city.",
-      buttonText: "Learn more",
-    },
-    {
-      title: "Book Your Ride Today",
-      description: "Quick and easy booking process with instant confirmation and real-time tracking.",
-      buttonText: "Book now",
-    },
-  ]
-
   return <HeroSection />
 }

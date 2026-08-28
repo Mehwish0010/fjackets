@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
-import { Star, Heart, ShoppingCart } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { toPlainText } from '@/lib/sanityUtils';
 
 interface SanityProduct {
@@ -30,8 +30,7 @@ interface SanityProduct {
 
 export default function NewEditsSection() {
   const [dynamicProducts, setDynamicProducts] = useState<SanityProduct[]>([]);
-  const { addItem, items } = useCart();
-  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+  const { addItem } = useCart();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
