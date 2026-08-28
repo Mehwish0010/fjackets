@@ -11,16 +11,27 @@ interface KPIData {
   totalSales: number;
 }
 
+interface Order {
+  _id: string;
+  customerName?: string;
+  customerEmail?: string;
+  totalAmount?: number;
+  status?: string;
+  _createdAt?: string;
+}
+
 export default function DashboardPage() {
   const [kpi, setKpi] = useState<KPIData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
 
   useEffect(() => {
     async function fetchKpi() {
       try {
         const res = await fetch("/api/admin/metrics", {
           method: "GET",
-          credentials: "include", // send cookie
+          credentials: "include",
         });
 
         if (!res.ok) {
@@ -34,7 +45,29 @@ export default function DashboardPage() {
         setError(err.message || "Something went wrong");
       }
     }
+
+    async function fetchOrders() {
+      try {
+        const res = await fetch("/api/admin/orders?limit=5", {
+          method: "GET",
+          credentials: "include",
+        });
+
+        if (!res.ok) {
+          return;
+        }
+
+        const data = await res.json();
+        setOrders(data.orders || data.data || []);
+      } catch {
+        // Silently fail for orders
+      } finally {
+        setOrdersLoading(false);
+      }
+    }
+
     fetchKpi();
+    fetchOrders();
   }, []);
 
   return (
@@ -44,7 +77,7 @@ export default function DashboardPage() {
           <div className="space-y-2">
             <h1 className="text-4xl font-bold tracking-tight text-gray-900">Dashboard Overview</h1>
             <p className="text-lg text-gray-600">
-              Welcome back! Here's what's happening with your jackets store today.
+              Welcome back! Here&apos;s what&apos;s happening with your jackets store today.
             </p>
           </div>
         </div>
@@ -57,7 +90,7 @@ export default function DashboardPage() {
         )}
 
         <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
-          {[ // Updated for 5 columns including sales
+          {[
             {
               label: "Products",
               value: kpi?.totalProducts ?? "—",
@@ -137,19 +170,65 @@ export default function DashboardPage() {
           <div className="group rounded-2xl border border-gray-200 bg-white/50 p-8 shadow-sm transition-all hover:shadow-lg hover:shadow-blue-500/5">
             <div className="flex items-center gap-3 mb-6">
               <div className="rounded-xl bg-green-100 p-3">
-                <Package className="h-6 w-6 text-green-600" />
+                <ShoppingCart className="h-6 w-6 text-green-600" />
               </div>
               <div>
-                <h2 className="text-xl font-semibold text-gray-900">Top Jackets</h2>
-                <p className="text-sm text-gray-600">Best selling products</p>
+                <h2 className="text-xl font-semibold text-gray-900">Recent Orders</h2>
+                <p className="text-sm text-gray-600">Latest 5 orders</p>
               </div>
             </div>
-            <div className="flex items-center justify-center h-32 rounded-xl bg-gray-50/50 border border-dashed border-gray-300">
-              <div className="text-center space-y-2">
-                <Package className="h-8 w-8 text-gray-600 mx-auto" />
-                <p className="text-sm text-gray-600">Table coming soon!</p>
+            {ordersLoading ? (
+              <div className="flex items-center justify-center h-32 rounded-xl bg-gray-50/50 border border-dashed border-gray-300">
+                <p className="text-sm text-gray-600">Loading orders...</p>
               </div>
-            </div>
+            ) : orders.length === 0 ? (
+              <div className="flex items-center justify-center h-32 rounded-xl bg-gray-50/50 border border-dashed border-gray-300">
+                <p className="text-sm text-gray-600">No orders yet</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto rounded-xl border border-gray-200">
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="text-left px-4 py-2 font-medium text-gray-600">Order ID</th>
+                      <th className="text-left px-4 py-2 font-medium text-gray-600">Customer</th>
+                      <th className="text-left px-4 py-2 font-medium text-gray-600">Amount</th>
+                      <th className="text-left px-4 py-2 font-medium text-gray-600">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {orders.map((order) => (
+                      <tr key={order._id} className="hover:bg-gray-50">
+                        <td className="px-4 py-2 text-gray-900 font-mono text-xs">
+                          {order._id.slice(-8)}
+                        </td>
+                        <td className="px-4 py-2 text-gray-700">
+                          {order.customerName || order.customerEmail || "—"}
+                        </td>
+                        <td className="px-4 py-2 text-gray-900 font-medium">
+                          {order.totalAmount != null ? `$${order.totalAmount.toFixed(2)}` : "—"}
+                        </td>
+                        <td className="px-4 py-2">
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
+                              order.status === "completed" || order.status === "delivered"
+                                ? "bg-green-100 text-green-700"
+                                : order.status === "cancelled"
+                                ? "bg-red-100 text-red-700"
+                                : order.status === "processing"
+                                ? "bg-blue-100 text-blue-700"
+                                : "bg-yellow-100 text-yellow-700"
+                            }`}
+                          >
+                            {order.status || "pending"}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </section>
       </div>

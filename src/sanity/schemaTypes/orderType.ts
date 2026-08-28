@@ -28,11 +28,6 @@ export const orderType = defineType({
       title: 'Order Date',
       type: 'datetime',
       validation: (Rule) => Rule.required(),
-      options: {
-        dateFormat: 'YYYY-MM-DD',
-        timeFormat: 'HH:mm',
-        calendarTodayLabel: 'Today',
-      },
     }),
     defineField({
       name: 'status',
@@ -65,6 +60,19 @@ export const orderType = defineType({
       },
       validation: (Rule) => Rule.required(),
       initialValue: 'pending',
+    }),
+    defineField({
+      name: 'paymentMethod',
+      title: 'Payment Method',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Card', value: 'card' },
+          { title: 'Cash on Delivery', value: 'cod' },
+        ],
+        layout: 'dropdown',
+      },
+      initialValue: 'card',
     }),
     defineField({
       name: 'shippingAddress',

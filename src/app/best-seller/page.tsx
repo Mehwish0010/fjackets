@@ -1,132 +1,138 @@
 "use client";
-import { products } from "@/data/products";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, Star } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
+
+interface Product {
+  _id: string;
+  name: string;
+  slug: { current: string };
+  image: { asset: { url: string } };
+  price: number;
+  originalPrice?: number;
+  discount?: string;
+}
 
 export default function BestSellerPage() {
-  // Filter products that are marked as best-seller
-  const bestSellers = products.filter((p) =>
-    p.category.includes("best-seller")
-  );
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { addItem } = useCart();
+  const { toggleItem, isInWishlist } = useWishlist();
 
-  if (!bestSellers.length) {
-    return (
-      <p className="p-6 text-red-600 text-center">
-        No best seller products found.
-      </p>
-    );
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await fetch("/api/products?bestSeller=true");
+        if (!res.ok) throw new Error("Failed to fetch");
+        const data = await res.json();
+        setProducts(data.data.products);
+      } catch (err) {
+        console.error("Error fetching best sellers:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProducts();
+  }, []);
+
+  if (loading) {
+    return <p className="p-6 text-center text-gray-600">Loading best sellers...</p>;
+  }
+
+  if (!products.length) {
+    return <p className="p-6 text-red-600 text-center">No best seller products found.</p>;
   }
 
   return (
     <div className="bg-white">
-      {/* Top Banner */}
-      <div className="bg-gray-100 text-center py-2 font-semibold text-sm">
-        Free Shipping + Free Return & Exchange
-      </div>
-
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-4 py-5">
-        <div className="max-w-8xl mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <Image
-              src="/fjackets-d-logo.webp"
-              alt="F Jackets Logo"
-              width={120}
-              height={60}
-            />
-          </div>
-          <div className="flex items-center space-x-4">
-            <Link
-              href="/shop"
-              className="text-gray-600 hover:text-gray-900 font-semibold"
-            >
-              Shop All
-            </Link>
-          </div>
-        </div>
-      </header>
-
       {/* Promo Bar */}
       <section className="w-full">
         <div className="bg-[#001B52] text-white flex flex-wrap items-center justify-center text-center font-semibold text-lg py-3 px-4">
           <span className="mr-6">LIMITED TIME SPECIAL</span>
-          <span className="bg-[#D31E37] px-4 py-1 font-bold text-white text-xl">
-            UPTO 47% OFF
-          </span>
-          <span className="ml-6">
-            EXTRA $25 OFF + FREE SHIPPING, CODE:{" "}
-            <span className="font-bold">WD25</span>
-          </span>
+          <span className="bg-[#D31E37] px-4 py-1 font-bold text-white text-xl">UPTO 47% OFF</span>
+          <span className="ml-6">EXTRA $25 OFF + FREE SHIPPING, CODE: <span className="font-bold">WD25</span></span>
         </div>
       </section>
 
       {/* Page Title */}
       <div className="max-w-7xl mx-auto px-4 py-6">
-        <h1 className="text-3xl text-center font-extrabold text-gray-800">
-          Best Sellers
-        </h1>
+        <h1 className="text-3xl text-center font-extrabold text-gray-800">Best Sellers</h1>
       </div>
 
       {/* Products Grid */}
       <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 px-4 pb-12">
-        {bestSellers.map((prod) => (
-          <Link
-            key={prod.id}
-            href={`/products/${prod.id}`}
-            className="group bg-white rounded-lg shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden"
-          >
-            <div className="relative">
-              <Image
-                src={prod.img}
-                alt={prod.title}
-                width={300}
-                height={400}
-                className="w-full h-80 object-cover group-hover:scale-105 transition-transform duration-300"
-              />
-              <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded text-sm font-bold">
-                {prod.discount}
+        {products.map((prod) => {
+          const imgUrl = prod.image?.asset?.url || "/placeholder-image.jpg";
+          return (
+            <Link
+              key={prod._id}
+              href={`/products/${prod.slug.current}`}
+              className="group bg-white rounded-lg shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden"
+            >
+              <div className="relative">
+                <Image
+                  src={imgUrl}
+                  alt={prod.name}
+                  width={300}
+                  height={400}
+                  className="w-full h-80 object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                {prod.discount && (
+                  <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded text-sm font-bold">
+                    {prod.discount}
+                  </div>
+                )}
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleItem({
+                      productId: prod._id,
+                      title: prod.name,
+                      price: prod.price,
+                      img: imgUrl,
+                      slug: prod.slug.current,
+                    });
+                  }}
+                  className="absolute top-2 right-2 bg-white rounded-full p-2 shadow-md hover:scale-110 transition-transform"
+                >
+                  <Heart className={`w-4 h-4 ${isInWishlist(prod._id) ? "text-red-500 fill-current" : "text-gray-600"}`} />
+                </button>
               </div>
-              <div className="absolute top-2 right-2 bg-white rounded-full p-2 shadow-md">
-                <Heart className="w-4 h-4 text-gray-600" onClick={(e) => e.stopPropagation()} />
+
+              <div className="p-4">
+                <h3 className="font-semibold text-gray-800 text-sm mb-2 line-clamp-2 group-hover:text-[#001B52]">
+                  {prod.name}
+                </h3>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-lg font-bold text-[#001B52]">${prod.price.toFixed(2)}</span>
+                  {prod.originalPrice && prod.originalPrice > prod.price && (
+                    <span className="text-sm text-gray-500 line-through">${prod.originalPrice.toFixed(2)}</span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1 mb-3">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className={`w-4 h-4 ${i < 4 ? "text-yellow-400 fill-current" : "text-gray-300"}`} />
+                  ))}
+                </div>
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    addItem({ productId: prod._id, title: prod.name, price: prod.price, img: imgUrl }, 1);
+                  }}
+                  className="w-full bg-[#001B52] text-white py-2 rounded-md font-medium hover:bg-[#D31E37] transition-colors"
+                >
+                  Add to Cart
+                </button>
               </div>
-            </div>
-
-            <div className="p-4">
-              <h3 className="font-semibold text-gray-800 text-sm mb-2 line-clamp-2 group-hover:text-[#001B52]">
-                {prod.title}
-              </h3>
-
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-lg font-bold text-[#001B52]">${prod.price}</span>
-                <span className="text-sm text-gray-500 line-through">${prod.originalPrice}</span>
-              </div>
-
-              <div className="flex items-center gap-1 mb-3">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-4 h-4 ${
-                      i < 4 ? "text-yellow-400 fill-current" : "text-gray-300"
-                    }`}
-                  />
-                ))}
-                <span className="text-sm text-gray-600 ml-1">(4.5)</span>
-              </div>
-            </div>
-          </Link>
-        ))}
-
-        {bestSellers.length === 0 && (
-          <div className="col-span-full text-center py-12">
-            <h3 className="text-xl font-semibold text-gray-600 mb-2">
-              No best seller products found
-            </h3>
-            <p className="text-gray-500">
-              Try adjusting your search or filter criteria
-            </p>
-          </div>
-        )}
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

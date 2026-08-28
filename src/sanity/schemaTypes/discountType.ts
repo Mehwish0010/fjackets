@@ -9,7 +9,7 @@ export const discountType = defineType({
       name: 'code',
       title: 'Discount Code',
       type: 'string',
-      validation: (Rule) => Rule.required().uppercase().unique(),
+      validation: (Rule) => Rule.required(),
       description: 'The actual discount code (e.g., SAVE10, FREESHIP)',
     }),
     defineField({
@@ -44,11 +44,6 @@ export const discountType = defineType({
       name: 'expirationDate',
       title: 'Expiration Date',
       type: 'datetime',
-      options: {
-        dateFormat: 'YYYY-MM-DD',
-        timeFormat: 'HH:mm',
-        calendarTodayLabel: 'Today',
-      },
       description: 'Date and time when the discount code expires (optional)',
     }),
     defineField({

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { client } from '@/sanity/lib/client'; // Adjust path as needed
+import { client, writeClient } from '@/sanity/lib/client';
 import { auth } from '@/lib/adminAuth';
 
 export async function GET() {
@@ -14,10 +14,11 @@ export async function GET() {
     );
 
     return NextResponse.json({ success: true, data: products });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error fetching products:', error);
+    const message = error instanceof Error ? error.message : 'Failed to fetch products';
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to fetch products' },
+      { success: false, error: message },
       { status: 500 }
     );
   }
@@ -58,13 +59,14 @@ export async function POST(request: Request) {
       image: { _type: 'image', asset: { _ref: img } }, // Assuming img is asset ID or URL Sanity can handle
     };
 
-    const newProduct = await client.create(productDoc);
+    const newProduct = await writeClient.create(productDoc);
 
     return NextResponse.json({ success: true, data: newProduct });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error creating product:', error);
+    const message = error instanceof Error ? error.message : 'Failed to create product';
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to create product' },
+      { success: false, error: message },
       { status: 500 }
     );
   }

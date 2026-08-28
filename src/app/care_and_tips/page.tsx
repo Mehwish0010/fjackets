@@ -1,5 +1,3 @@
-import Navbar from "@/components/AdminNav";
-import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
 import Image from "next/image";
 import Link from "next/link";
@@ -52,36 +50,6 @@ const tips = [
 export default function CareAndTipsPage() {
   return (
     <div className="bg-white min-h-screen">
-  
-      {/* Top Banner */}
-      <div className="bg-red-600 text-center text-white py-2 font-semibold text-sm">
-        Free Shipping + Free Return & Exchange
-      </div>
-
-      {/* Header */}
-      <header className="bg-gray-100 border-b border-gray-200 px-2 py-2">
-        <div className="max-w-8xl mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <Image
-              src="/leftover_link.jpg"
-              alt=" Logo"
-              width={120}
-              height={20}
-            />
-          </div>
-          <div className="flex items-center space-x-4">
-  <Link
-    href="/shop"
-    className="bg-black mr-10 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-700 transition"
-  >
-    Shop All
-  </Link>
-</div>
-
-
-        </div>
-      </header>
-
       {/* Promo Bar */}
       <section className="w-full">
         <div className="bg-[#001B52] text-white flex flex-wrap items-center justify-center text-center font-semibold text-lg py-3 px-4">
@@ -169,7 +137,6 @@ export default function CareAndTipsPage() {
         </Link>
       </div>
       <ProductCard/>
-      <Footer/>
     </div>
   );
 }

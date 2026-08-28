@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Eye, Edit, Truck, Package, AlertTriangle } from "lucide-react";
+import { Eye, Truck } from "lucide-react";
 
 interface Order {
   _id: string;
@@ -12,6 +12,7 @@ interface Order {
   orderDate: string;
   status: "pending" | "processing" | "shipped" | "delivered" | "cancelled";
   paymentStatus: "pending" | "paid" | "refunded";
+  paymentMethod?: "card" | "cod";
   shippingAddress: {
     address: string;
     city: string;
@@ -26,8 +27,8 @@ interface Order {
     price: number;
     size?: string;
   }>;
-  trackingNumber?: string; // Optional: Can be null if not shipped yet
-  carrier?: string; // Optional
+  trackingNumber?: string;
+  carrier?: string;
 }
 
 export default function AdminOrdersPage() {
@@ -36,81 +37,46 @@ export default function AdminOrdersPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchOrders();
-  }, []);
-
-  const fetchOrders = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      // This will be replaced with an actual API call to /api/admin/orders
-      // For now, using placeholder data
-      await new Promise(resolve => setTimeout(resolve, 500));
-      setOrders([
-        {
-          _id: "order_1",
-          customerName: "John Doe",
-          customerEmail: "john.doe@example.com",
-          totalAmount: 120.00,
-          orderDate: new Date().toISOString(),
-          status: "processing",
-          paymentStatus: "paid",
-          shippingAddress: {
-            address: "123 Main St",
-            city: "Anytown",
-            state: "CA",
-            zip: "90210",
-            country: "USA",
-          },
-          items: [{ productId: "prod_1", name: "Leather Jacket", quantity: 1, price: 120, size: "M" }],
-          trackingNumber: "TRK123456789",
-          carrier: "FedEx",
-        },
-        {
-          _id: "order_2",
-          customerName: "Jane Smith",
-          customerEmail: "jane.smith@example.com",
-          totalAmount: 250.50,
-          orderDate: new Date(Date.now() - 86400000).toISOString(), // 1 day ago
-          status: "shipped",
-          paymentStatus: "paid",
-          shippingAddress: {
-            address: "456 Oak Ave",
-            city: "Otherville",
-            state: "NY",
-            zip: "10001",
-            country: "USA",
-          },
-          items: [
-            { productId: "prod_2", name: "Biker Jacket", quantity: 1, price: 150, size: "L" },
-            { productId: "prod_3", name: "Winter Coat", quantity: 1, price: 100.50, size: "S" },
-          ],
-          trackingNumber: "TRK987654321",
-          carrier: "UPS",
-        },
-        {
-          _id: "order_3",
-          customerName: "Alice Johnson",
-          customerEmail: "alice.j@example.com",
-          totalAmount: 75.00,
-          orderDate: new Date(Date.now() - (2 * 86400000)).toISOString(), // 2 days ago
-          status: "pending",
-          paymentStatus: "pending",
-          shippingAddress: {
-            address: "789 Pine Ln",
-            city: "Smalltown",
-            state: "TX",
-            zip: "73301",
-            country: "USA",
-          },
-          items: [{ productId: "prod_4", name: "Denim Jacket", quantity: 1, price: 75, size: "M" }],
-          // No tracking number yet
-        },
-      ]);
-      setLoading(false);
+    const fetchOrders = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch("/api/admin/orders");
+        if (!res.ok) throw new Error("Failed to fetch orders");
+        const data = await res.json();
+        if (data.success) {
+          setOrders(data.data || []);
+        } else {
+          throw new Error(data.error || "Failed to fetch orders");
+        }
+      } catch (err: any) {
+        setError(err.message || "Failed to fetch orders");
+      } finally {
+        setLoading(false);
+      }
     };
     fetchOrders();
   }, []);
+
+  const statusColor = (status: string) => {
+    switch (status) {
+      case "pending": return "bg-yellow-100 text-yellow-800";
+      case "processing": return "bg-blue-100 text-blue-800";
+      case "shipped": return "bg-purple-100 text-purple-800";
+      case "delivered": return "bg-green-100 text-green-800";
+      case "cancelled": return "bg-red-100 text-red-800";
+      default: return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  const paymentColor = (status: string) => {
+    switch (status) {
+      case "paid": return "bg-green-100 text-green-800";
+      case "pending": return "bg-yellow-100 text-yellow-800";
+      case "refunded": return "bg-red-100 text-red-800";
+      default: return "bg-gray-100 text-gray-800";
+    }
+  };
 
   if (loading) {
     return <div className="text-center py-8">Loading orders...</div>;
@@ -136,9 +102,11 @@ export default function AdminOrdersPage() {
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Method</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tracking</th>
                 <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
@@ -146,26 +114,55 @@ export default function AdminOrdersPage() {
             <tbody className="bg-white divide-y divide-gray-200">
               {orders.map((order) => (
                 <tr key={order._id}>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{order._id}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{order.customerName}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${order.totalAmount.toFixed(2)}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{order.status}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{order.paymentStatus}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    {order._id.slice(0, 8)}...
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <div>{order.customerName}</div>
+                    <div className="text-xs text-gray-400">{order.customerEmail}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {new Date(order.orderDate).toLocaleDateString()}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
+                    ${order.totalAmount.toFixed(2)}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor(order.status)}`}>
+                      {order.status}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${paymentColor(order.paymentStatus)}`}>
+                      {order.paymentStatus}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      order.paymentMethod === 'cod'
+                        ? 'bg-orange-100 text-orange-800'
+                        : 'bg-blue-100 text-blue-800'
+                    }`}>
+                      {order.paymentMethod === 'cod' ? 'COD' : 'Card'}
+                    </span>
+                  </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {order.trackingNumber ? (
                       <span className="flex items-center">
-                        <Truck className="w-4 h-4 mr-1 text-gray-400" /> {order.trackingNumber} ({order.carrier})
+                        <Truck className="w-4 h-4 mr-1 text-gray-400" />
+                        {order.trackingNumber} ({order.carrier})
                       </span>
                     ) : (
-                      "N/A"
+                      <span className="text-gray-400">N/A</span>
                     )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <Link href={`/dashboard/orders/${order._id}`}
-                      className="text-indigo-600 hover:text-indigo-900 mr-4">
+                    <Link
+                      href={`/dashboard/orders/${order._id}`}
+                      className="text-indigo-600 hover:text-indigo-900"
+                    >
                       <Eye className="w-5 h-5 inline" /> View
                     </Link>
-                    {/* Add more actions like Edit status, etc. */}
                   </td>
                 </tr>
               ))}

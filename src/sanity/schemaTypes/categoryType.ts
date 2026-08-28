@@ -22,5 +22,12 @@ export const categoryType = defineType({
       name: 'description',
       type: 'text',
     }),
+    defineField({
+      name: 'parent',
+      title: 'Parent Category',
+      type: 'reference',
+      to: [{type: 'category'}],
+      description: 'Select a parent category if this is a subcategory.',
+    }),
   ],
 })

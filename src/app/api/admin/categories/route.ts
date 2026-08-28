@@ -14,10 +14,11 @@ export async function GET() {
     );
 
     return NextResponse.json({ success: true, data: categories });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error fetching categories:', error);
+    const message = error instanceof Error ? error.message : 'Failed to fetch categories';
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to fetch categories' },
+      { success: false, error: message },
       { status: 500 }
     );
   }

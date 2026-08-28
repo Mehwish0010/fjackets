@@ -1,5 +1,4 @@
 "use client"
-import Image from "next/image"
 import Link from "@/components/Link"
 import { useCart } from "@/context/CartContext"
 import { Minus, Plus } from "lucide-react"
@@ -33,12 +32,12 @@ export default function CartPage() {
           <div className="mb-6">
             <h2 className="font-bold text-lg mb-4">SECURITY - PRIVACY - QUALITY</h2>
             <p className="text-blue-600 font-semibold text-sm mb-2">100% SATISFACTION GUARANTEED</p>
-            <p className="text-sm text-gray-600 mb-4">Fjackets.com respects the privacy of its valued customers. For more details please read our Privacy Policy.</p>
+            <p className="text-sm text-gray-600 mb-4">Letover.com respects the privacy of its valued customers. For more details please read our Privacy Policy.</p>
             <p className="text-sm text-blue-600 mb-2">CREDIT CARD SECURITY</p>
             <div className="flex gap-2 mt-2">
-              <Image src="/visa.png" alt="Visa" width={40} height={24} />
-              <Image src="/mastercard.png" alt="MasterCard" width={40} height={24} />
-              <Image src="/discover.png" alt="Discover" width={40} height={24} />
+              <span className="border border-gray-300 rounded px-2 py-1 text-xs font-semibold text-gray-700 bg-gray-50">VISA</span>
+              <span className="border border-gray-300 rounded px-2 py-1 text-xs font-semibold text-gray-700 bg-gray-50">MasterCard</span>
+              <span className="border border-gray-300 rounded px-2 py-1 text-xs font-semibold text-gray-700 bg-gray-50">Discover</span>
             </div>
           </div>
         </aside>
@@ -61,11 +60,12 @@ export default function CartPage() {
                   className="flex gap-6 border-b py-8"
                 >
                   <div className="w-48 h-64 relative">
-                    <Image
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
                       src={item.img || "/productcard.webp"}
                       alt={item.title}
-                      fill
-                      className="object-cover border rounded-lg"
+                      className="absolute inset-0 w-full h-full object-cover border rounded-lg"
+                      onError={(e) => { e.currentTarget.src = "/productcard.webp"; }}
                     />
                   </div>
                   <div className="flex-1 text-base">
@@ -74,15 +74,26 @@ export default function CartPage() {
                     <p className="text-red-600 font-medium text-lg mb-4">Sale ends tonight at 11:59pm</p>
                     <div className="flex items-center gap-4 mt-4">
                       <span className="text-lg font-medium">Qty:</span>
-                      <input
-                        type="number"
-                        min={1}
-                        value={item.quantity}
-                        onChange={(e) => updateQuantity(Number(item.productId), Number(e.target.value), item.size)}
-                        className="w-12 h-8 border rounded text-center text-lg"
-                      />
+                      <div className="flex items-center border border-gray-300 rounded">
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(String(item.productId), item.quantity - 1, item.size)}
+                          className="px-3 py-1 text-lg font-bold text-gray-600 hover:bg-gray-100"
+                        >
+                          <Minus className="w-4 h-4" />
+                        </button>
+                        <span className="px-3 py-1 text-lg font-medium min-w-[2rem] text-center">{item.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(String(item.productId), item.quantity + 1, item.size)}
+                          className="px-3 py-1 text-lg font-bold text-gray-600 hover:bg-gray-100"
+                        >
+                          <Plus className="w-4 h-4" />
+                        </button>
+                      </div>
                       <button
-                        onClick={() => removeItem(Number(item.productId), item.size)}
+                        type="button"
+                        onClick={() => removeItem(String(item.productId), item.size)}
                         className="text-blue-600 text-lg hover:underline font-medium"
                       >
                         Remove

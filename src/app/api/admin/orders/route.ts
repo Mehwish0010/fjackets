@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { client } from '@/sanity/lib/client';
+import { client, writeClient } from '@/sanity/lib/client';
 import { auth } from '@/lib/adminAuth';
 
 export async function GET() {
@@ -14,10 +14,11 @@ export async function GET() {
     );
 
     return NextResponse.json({ success: true, data: orders });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error fetching orders:', error);
+    const message = error instanceof Error ? error.message : 'Failed to fetch orders';
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to fetch orders' },
+      { success: false, error: message },
       { status: 500 }
     );
   }
@@ -52,13 +53,14 @@ export async function POST(request: NextRequest) {
       carrier: carrier || undefined,
     };
 
-    const newOrder = await client.create(orderDoc);
+    const newOrder = await writeClient.create(orderDoc);
 
     return NextResponse.json({ success: true, data: newOrder });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error creating order:', error);
+    const message = error instanceof Error ? error.message : 'Failed to create order';
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to create order' },
+      { success: false, error: message },
       { status: 500 }
     );
   }

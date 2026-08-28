@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAllProducts } from '@/data/products';
+import { client } from '@/sanity/lib/client';
+import { groq } from 'next-sanity';
 
 export async function GET(request: NextRequest) {
   try {
@@ -8,58 +9,46 @@ export async function GET(request: NextRequest) {
     const minPrice = parseFloat(searchParams.get('minPrice') || '0');
     const maxPrice = parseFloat(searchParams.get('maxPrice') || '9999');
     const category = searchParams.get('category');
-    const sortBy = searchParams.get('sortBy') || 'title';
+    const sortBy = searchParams.get('sortBy') || 'name';
     const sortOrder = searchParams.get('sortOrder') || 'asc';
 
-    let products = getAllProducts();
+    let filter = '_type == "product"';
+    const params: { [key: string]: any } = {};
 
-    // Apply search filter
     if (query) {
-      products = products.filter(product =>
-        product.title.toLowerCase().includes(query.toLowerCase())
-      );
+      filter += ` && (name match $query || sku match $query)`;
+      params.query = `*${query}*`;
     }
 
-    // Apply price filter
-    products = products.filter(product =>
-      product.price >= minPrice && product.price <= maxPrice
-    );
+    filter += ` && price >= $minPrice && price <= $maxPrice`;
+    params.minPrice = minPrice;
+    params.maxPrice = maxPrice;
 
-    // Apply category filter
     if (category && category !== 'all') {
-      products = products.filter(product =>
-        product.title.toLowerCase().includes(category.toLowerCase())
-      );
+      filter += ` && category->slug.current == $category`;
+      params.category = category;
     }
 
-    // Apply sorting
-    products.sort((a, b) => {
-      let aValue: any, bValue: any;
-      
-      switch (sortBy) {
-        case 'price':
-          aValue = a.price;
-          bValue = b.price;
-          break;
-        case 'title':
-          aValue = a.title.toLowerCase();
-          bValue = b.title.toLowerCase();
-          break;
-        case 'discount':
-          aValue = parseFloat(a.discount.replace('% OFF', ''));
-          bValue = parseFloat(b.discount.replace('% OFF', ''));
-          break;
-        default:
-          aValue = a.title.toLowerCase();
-          bValue = b.title.toLowerCase();
-      }
+    const orderField = sortBy === 'price' ? 'price' : 'name';
+    const orderDir = sortOrder === 'desc' ? 'desc' : 'asc';
 
-      if (sortOrder === 'desc') {
-        return aValue > bValue ? -1 : aValue < bValue ? 1 : 0;
-      } else {
-        return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
+    const productsQuery = groq`
+      *[${filter}] | order(${orderField} ${orderDir}) {
+        _id,
+        name,
+        slug,
+        image { asset->{ _ref, url } },
+        price,
+        originalPrice,
+        discount,
+        "category": category->title,
+        sizes,
+        inStock,
+        stock
       }
-    });
+    `;
+
+    const products = await client.fetch(productsQuery, params);
 
     return NextResponse.json({
       success: true,
@@ -67,15 +56,8 @@ export async function GET(request: NextRequest) {
         products,
         totalResults: products.length,
         searchQuery: query,
-        filters: {
-          minPrice,
-          maxPrice,
-          category
-        },
-        sort: {
-          by: sortBy,
-          order: sortOrder
-        }
+        filters: { minPrice, maxPrice, category },
+        sort: { by: sortBy, order: sortOrder }
       }
     });
   } catch (error) {

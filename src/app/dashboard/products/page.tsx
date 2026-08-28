@@ -1,19 +1,26 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Product } from "@/data/products"; // Still using for type definition, adjust later if full Sanity type needed
 import Link from "next/link";
 import Image from "next/image";
 import { Edit, Trash2, PlusCircle, AlertTriangle } from "lucide-react";
 
-interface SanityProduct extends Product {
+interface SanityProduct {
   _id: string;
   _rev: string;
   _createdAt: string;
   _updatedAt: string;
   name: string;
+  title: string;
+  price: number;
+  originalPrice?: number;
+  discount?: string;
+  img: string;
   category: { _ref: string; _type: 'reference' };
-  stock: number; // Add stock here
+  stock: number;
+  slug?: { current: string };
+  sizes?: string[];
+  inStock?: boolean;
 }
 
 export default function AdminProductsPage() {

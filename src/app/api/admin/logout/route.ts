@@ -10,7 +10,7 @@ export async function POST() {
     });
 
     const clearCookieOptions = clearToken();
-    cookies().set(clearCookieOptions.name, clearCookieOptions.value, clearCookieOptions.options);
+    (await cookies()).set(clearCookieOptions.name, clearCookieOptions.value, clearCookieOptions.options);
 
     return response;
   } catch (error) {

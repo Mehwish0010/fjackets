@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { client } from '@/sanity/lib/client';
+import { client, writeClient } from '@/sanity/lib/client';
 import { auth } from '@/lib/adminAuth';
 
 export async function GET() {
@@ -14,10 +14,11 @@ export async function GET() {
     );
 
     return NextResponse.json({ success: true, data: discountCodes });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error fetching discount codes:', error);
+    const message = error instanceof Error ? error.message : 'Failed to fetch discount codes';
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to fetch discount codes' },
+      { success: false, error: message },
       { status: 500 }
     );
   }
@@ -50,13 +51,14 @@ export async function POST(request: NextRequest) {
       usedCount: 0, // Initialize to 0
     };
 
-    const newDiscount = await client.create(discountDoc);
+    const newDiscount = await writeClient.create(discountDoc);
 
     return NextResponse.json({ success: true, data: newDiscount });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error creating discount code:', error);
+    const message = error instanceof Error ? error.message : 'Failed to create discount code';
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to create discount code' },
+      { success: false, error: message },
       { status: 500 }
     );
   }

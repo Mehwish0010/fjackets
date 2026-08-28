@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { client } from "@/sanity/lib/client"; // Import Sanity client
+import { AlertTriangle } from "lucide-react";
 
 interface DiscountFormProps {
   initialData?: DiscountCode; // For editing existing discount codes
@@ -37,7 +37,8 @@ export default function DiscountForm({ initialData }: DiscountFormProps) {
   const [error, setError] = useState<string | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value, type, checked } = e.target;
+    const { name, value, type } = e.target;
+    const checked = (e.target as HTMLInputElement).checked;
     setFormData((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,

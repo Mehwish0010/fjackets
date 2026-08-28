@@ -1,15 +1,15 @@
 import { NextResponse } from 'next/server';
-import { client } from '@/sanity/lib/client'; // Adjust path as needed
+import { client, writeClient } from '@/sanity/lib/client';
 import { auth } from '@/lib/adminAuth';
 
-export async function GET(request: Request, { params }: { params: { id: string } }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await auth();
     if (!user) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { id } = params;
+    const { id } = await params;
 
     const product = await client.fetch(
       `*[_type == "product" && _id == $id][0]`,
@@ -21,23 +21,24 @@ export async function GET(request: Request, { params }: { params: { id: string }
     }
 
     return NextResponse.json({ success: true, data: product });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error fetching product:', error);
+    const message = error instanceof Error ? error.message : 'Failed to fetch product';
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to fetch product' },
+      { success: false, error: message },
       { status: 500 }
     );
   }
 }
 
-export async function PUT(request: Request, { params }: { params: { id: string } }) {
+export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await auth();
     if (!user) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { id } = params;
+    const { id } = await params;
     const body = await request.json();
     const { title, slug, description, price, originalPrice, discount, category, sizes, colors, sku, inStock, bestSeller, newArrival, img, stock } = body;
 
@@ -46,7 +47,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
       return NextResponse.json({ success: false, error: 'Missing required product fields' }, { status: 400 });
     }
 
-    const updatedProduct = await client
+    const updatedProduct = await writeClient
       .patch(id)
       .set({
         name: title,
@@ -62,37 +63,39 @@ export async function PUT(request: Request, { params }: { params: { id: string }
         inStock,
         bestSeller,
         newArrival,
-        stock: Number(stock), // Include stock
+        stock: Number(stock),
         image: { _type: 'image', asset: { _ref: img } },
       })
       .commit();
 
     return NextResponse.json({ success: true, data: updatedProduct });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error updating product:', error);
+    const message = error instanceof Error ? error.message : 'Failed to update product';
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to update product' },
+      { success: false, error: message },
       { status: 500 }
     );
   }
 }
 
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const user = await auth();
     if (!user) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { id } = params;
+    const { id } = await params;
 
-    await client.delete(id);
+    await writeClient.delete(id);
 
     return NextResponse.json({ success: true, message: 'Product deleted successfully' });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error deleting product:', error);
+    const message = error instanceof Error ? error.message : 'Failed to delete product';
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to delete product' },
+      { success: false, error: message },
       { status: 500 }
     );
   }

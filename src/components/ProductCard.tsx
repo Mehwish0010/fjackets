@@ -9,7 +9,7 @@ export default function ProductCard() {
         <div className="flex-shrink-0 bg-white shadow-xl">
           <Image
             src="/productcard.webp" // replace with your image path
-            alt="FJackets"
+            alt="Letover"
             width={400}
             height={300}
             className="rounded-xl"
@@ -19,7 +19,7 @@ export default function ProductCard() {
         {/* Right Side Content */}
         <div className="flex flex-col justify-center max-w-xl">
           <h2 className="text-[#112e7d] text-3xl  font-sans font-extrabold tracking-wide uppercase mb-4">
-            FJACKETS DIFFERENCE
+            LETOVER DIFFERENCE
           </h2>
 
           {/* Tabs */}

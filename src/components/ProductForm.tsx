@@ -1,7 +1,7 @@
 "use client";
 
 import { X, Plus, Minus } from 'lucide-react';
-import { client } from '@/sanity/lib/client'; // Import Sanity client
+import { writeClient } from '@/sanity/lib/client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Product } from '../types/product'; // Updated path for Product type
@@ -28,7 +28,7 @@ export default function ProductForm({ initialData }: ProductFormProps) {
       bestSeller: false,
       newArrival: false,
       img: '',
-      stock: initialData?.stock || 0,
+      stock: 0,
     }
   );
   const [categories, setCategories] = useState<{ _id: string; title: string }[]>([]);
@@ -36,9 +36,10 @@ export default function ProductForm({ initialData }: ProductFormProps) {
   const [newColor, setNewColor] = useState<string>('');
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value, type, checked } = e.target;
-    setFormData((prev) => ({
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value, type } = e.target;
+    const checked = (e.target as HTMLInputElement).checked;
+    setFormData((prev: Partial<Product>) => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
     }));
@@ -51,10 +52,10 @@ export default function ProductForm({ initialData }: ProductFormProps) {
     try {
       if (initialData) {
         // Update existing product
-        await client.patch(initialData._id).set(formData).commit();
+        await writeClient.patch(initialData._id).set(formData).commit();
       } else {
         // Create new product
-        await client.create(formData);
+        await writeClient.create({ _type: 'product', ...formData });
       }
       router.push('/admin/products');
     } catch (error) {
@@ -186,7 +187,7 @@ export default function ProductForm({ initialData }: ProductFormProps) {
           Sizes
         </label>
         <div className="flex flex-wrap items-center gap-2 mt-1">
-          {formData.sizes?.map((size, index) => (
+          {formData.sizes?.map((size: string, index: number) => (
             <span
               key={index}
               className="bg-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm font-medium"
@@ -195,9 +196,9 @@ export default function ProductForm({ initialData }: ProductFormProps) {
               <button
                 type="button"
                 onClick={() =>
-                  setFormData((prev) => ({
+                  setFormData((prev: Partial<Product>) => ({
                     ...prev,
-                    sizes: prev.sizes?.filter((s) => s !== size),
+                    sizes: prev.sizes?.filter((s: string) => s !== size),
                   }))
                 }
                 className="ml-2 text-gray-500 hover:text-gray-700"
@@ -215,9 +216,9 @@ export default function ProductForm({ initialData }: ProductFormProps) {
               if (e.key === 'Enter') {
                 e.preventDefault();
                 if (newSize.trim()) {
-                  setFormData((prev) => ({
+                  setFormData((prev: Partial<Product>) => ({
                     ...prev,
-                    sizes: [...prev.sizes, newSize.trim()],
+                    sizes: [...(prev.sizes || []), newSize.trim()],
                   }));
                   setNewSize('');
                 }
@@ -233,7 +234,7 @@ export default function ProductForm({ initialData }: ProductFormProps) {
           Colors
         </label>
         <div className="flex flex-wrap items-center gap-2 mt-1">
-          {formData.colors?.map((color, index) => (
+          {formData.colors?.map((color: string, index: number) => (
             <span
               key={index}
               className="bg-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm font-medium"
@@ -242,9 +243,9 @@ export default function ProductForm({ initialData }: ProductFormProps) {
               <button
                 type="button"
                 onClick={() =>
-                  setFormData((prev) => ({
+                  setFormData((prev: Partial<Product>) => ({
                     ...prev,
-                    colors: prev.colors?.filter((c) => c !== color),
+                    colors: prev.colors?.filter((c: string) => c !== color),
                   }))
                 }
                 className="ml-2 text-gray-500 hover:text-gray-700"
@@ -262,9 +263,9 @@ export default function ProductForm({ initialData }: ProductFormProps) {
               if (e.key === 'Enter') {
                 e.preventDefault();
                 if (newColor.trim()) {
-                  setFormData((prev) => ({
+                  setFormData((prev: Partial<Product>) => ({
                     ...prev,
-                    colors: [...prev.colors, newColor.trim()],
+                    colors: [...(prev.colors || []), newColor.trim()],
                   }));
                   setNewColor('');
                 }

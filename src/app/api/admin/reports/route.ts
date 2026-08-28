@@ -12,13 +12,11 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const reportType = searchParams.get('type');
-    const startDate = searchParams.get('startDate');
-    const endDate = searchParams.get('endDate');
     const format = searchParams.get('format'); // 'excel' or null
 
     let query = '';
-    let params: { [key: string]: any } = {};
-    let reportData: any[] = [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let reportData: Record<string, unknown>[] = [];
     let reportTitle = "Report";
 
     if (reportType === 'sales') {
@@ -75,10 +73,11 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: true, data: reportData, title: reportTitle });
     }
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error generating report:', error);
+    const message = error instanceof Error ? error.message : 'Failed to generate report';
     return NextResponse.json(
-      { success: false, error: error.message || 'Failed to generate report' },
+      { success: false, error: message },
       { status: 500 }
     );
   }
